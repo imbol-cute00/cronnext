@@ -142,3 +142,20 @@ func (s *Schedule) Matches(t time.Time) bool {
 	}
 	return domOK && dowOK
 }
+
+// NextRuns returns up to count run times strictly after from.
+func (s *Schedule) NextRuns(from time.Time, count int) []time.Time {
+	if count <= 0 {
+		return nil
+	}
+	runs := make([]time.Time, 0, count)
+	cursor := from.Truncate(time.Minute).Add(time.Minute)
+	limit := from.AddDate(5, 0, 0)
+	for cursor.Before(limit) && len(runs) < count {
+		if s.Matches(cursor) {
+			runs = append(runs, cursor)
+		}
+		cursor = cursor.Add(time.Minute)
+	}
+	return runs
+}
