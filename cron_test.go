@@ -99,6 +99,28 @@ func TestNextRunsDaily(t *testing.T) {
 	}
 }
 
+func TestDayOfMonthOrDayOfWeek(t *testing.T) {
+	schedule, err := ParseSchedule("0 0 1 * 1")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	from := time.Date(2024, 3, 1, 0, 0, 0, 0, time.UTC)
+	runs := schedule.NextRuns(from, 3)
+	want := []string{
+		"2024-03-04T00:00:00Z",
+		"2024-03-11T00:00:00Z",
+		"2024-03-18T00:00:00Z",
+	}
+	if len(runs) != len(want) {
+		t.Fatalf("got %d runs, want %d", len(runs), len(want))
+	}
+	for i := range want {
+		if got := runs[i].Format(time.RFC3339); got != want[i] {
+			t.Fatalf("run %d: got %s, want %s", i, got, want[i])
+		}
+	}
+}
+
 func TestRunJSON(t *testing.T) {
 	var buf bytes.Buffer
 	err := run([]string{"0,15,30,45 * * * *", "--from", "2024-03-01T10:07:00Z", "--count", "2", "--json"}, &buf)
